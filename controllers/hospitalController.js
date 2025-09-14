@@ -1,4 +1,3 @@
-// controllers/hospitalController.js
 import User from '../models/User.js';
 import Request from '../models/Request.js';
 import BloodInventory from '../models/BloodInventory.js';
@@ -37,31 +36,48 @@ export const getDashboard = async (req, res) => {
 // ===================== REQUEST BLOOD =====================
 export const requestBlood = async (req, res) => {
   try {
-    const hospitalId = req.user.id;
-    const { bloodGroup, quantity, urgency } = req.body;
+    const hospitalId = req.user.id || req.user._id; // fallback if id is undefined
+    console.log('Hospital ID:', hospitalId);
+    console.log('Request body:', req.body);
 
-    if (!bloodGroup || !quantity || !urgency) {
+    const { bloodType, units, urgency } = req.body;
+
+    // Validation
+    if (!bloodType || units === undefined || !urgency) {
       return res.status(400).json({ message: 'All fields are required' });
+    }
+
+    const unitsNum = Number(units);
+    if (isNaN(unitsNum) || unitsNum < 1) {
+      return res.status(400).json({ message: 'Units must be a positive number' });
+    }
+
+    if (!["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].includes(bloodType)) {
+      return res.status(400).json({ message: 'Invalid bloodType' });
+    }
+
+    if (!["low", "medium", "high"].includes(urgency.toLowerCase())) {
+      return res.status(400).json({ message: 'Invalid urgency' });
     }
 
     const newRequest = await Request.create({
       hospital: hospitalId,
-      bloodGroup,
-      quantity,
-      urgency,
-      status: 'pending',
+      bloodType,
+      units: unitsNum,
+      urgency: urgency.toLowerCase(),
+      status: "pending",
     });
 
-    // Add notification for hospital
+    // Notification
     await Notifications.create({
       user: hospitalId,
-      message: `New blood request submitted: ${quantity} units of ${bloodGroup}`,
+      message: `New blood request submitted: ${unitsNum} units of ${bloodType}`,
     });
 
     res.status(201).json({ message: 'Blood request submitted', newRequest });
   } catch (err) {
     console.error('RequestBlood Error:', err);
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 };
 

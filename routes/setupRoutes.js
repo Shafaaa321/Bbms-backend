@@ -1,33 +1,33 @@
 import express from "express";
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
-import { createStaff } from "../controllers/setupController.js";
+
 const router = express.Router();
 
-// Temporary route to create users
-router.post("/create-staff", createStaff);
-router.post("/create-user", async (req, res) => {
+// POST /api/setup/admin
+router.post("/admin", async (req, res) => {
   try {
-    const { name, email, password, role, subRole, isApproved } = req.body;
+    const { fullName, email, password } = req.body;
 
-    // Check if user exists
-    const existingUser = await User.findOne({ email });
-    if (existingUser) return res.status(400).json({ message: "User already exists" });
+    // check if admin already exists
+    const existing = await User.findOne({ email });
+    if (existing) return res.status(400).json({ message: "Admin already exists" });
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = await User.create({
-      name,
+    const admin = new User({
+      fullName,
       email,
       password: hashedPassword,
-      role,
-      subRole,
-      isApproved: isApproved || false
+      role: "admin",
+      subRole: "staff", // ✅ provide a valid enum value here
+      isApproved: true,
     });
 
-    res.status(201).json({ message: "User created", user });
+    await admin.save();
+    res.status(201).json({ message: "Admin created successfully" });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ message: "Server error", error: err.message });
   }
 });

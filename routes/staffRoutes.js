@@ -12,22 +12,25 @@ import { protect, authorize } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+// All staff routes require authentication + staff role
+router.use(protect, authorize("staff"));
+
 // Staff Dashboard
-router.get("/dashboard/:id", protect, authorize("staff"), getDashboard);
+router.get("/dashboard", getDashboard);
 
 // Donation Requests
-router.get("/donation-requests", protect, authorize("staff"), getDonationRequests);
+router.get("/donation-requests", getDonationRequests);
 
 // Blood Requests
-router.get("/blood-requests", protect, authorize("staff"), getBloodRequests);
+router.get("/blood-requests", getBloodRequests);
 
 // Create Appointment
-router.post("/appointments", protect, authorize("staff"), createAppointment);
+router.post("/appointments", createAppointment);
 
 // Update Appointment
-router.put("/appointments/:id", protect, authorize("staff"), updateAppointment);
+router.put("/appointments/:id", updateAppointment);
 
 // Staff Notifications
-router.get("/notifications/:id", protect, authorize("staff"), getNotifications);
+router.get("/notifications", getNotifications);
 
 export default router;

@@ -16,10 +16,14 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
     subRole: {
-      type: String,
-      enum: ['donor', 'receiver', 'staff'],
-      default: null,
-    },
+  type: String,
+  enum: ['donor', 'receiver', 'staff'],
+  default: function () {
+    if (this.role === 'staff') return 'staff';   // auto-assign staff
+    return null;                                 // leave others null
+  },
+},
+
 
     // Donor-specific
     bloodGroup: { type: String }, // for donors
