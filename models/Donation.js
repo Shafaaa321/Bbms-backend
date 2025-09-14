@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 const donationSchema = new mongoose.Schema({
-  donor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  donorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   preferredDate: { type: Date, required: true },
   preferredLocation: { type: String, required: true },
   availabilityNote: { type: String, required: true },
